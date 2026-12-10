@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mohammed Rayan Ali — Full-stack .NET dev</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="icon" href="favicon.ico" sizes="any" />
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#ececf6;--mute:#8a8aa6;--pink:#ff4f8b;--lilac:#a99bff;--line:#24243a;--d:'Unbounded',system-ui,sans-serif;--b:'Manrope',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+a,button,canvas{-webkit-tap-highlight-color:transparent}
+body{background:#000;color:var(--paper);font:400 17px/1.6 var(--b);overflow-x:hidden}
+body.lock{overflow:hidden}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--pink);outline-offset:3px}
+#gl{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;display:block;touch-action:pan-y pinch-zoom}
+#track{height:1000vh;height:1000svh}
+#pre{position:fixed;inset:0;z-index:99;background:#000;display:flex;flex-direction:column;justify-content:flex-end;padding:6vw 6vw calc(6vw + env(safe-area-inset-bottom));transition:transform 1s cubic-bezier(.8,0,.2,1)}
+#pre.done{transform:translateY(-100%);pointer-events:none}
+#pct{font:900 clamp(5rem,22vw,18rem)/.85 var(--d);letter-spacing:-.04em}
+#pre p{color:var(--mute);margin-top:1rem}
+#bar{height:2px;background:var(--lilac);width:0;margin-top:1.5rem;transition:width .12s linear}
+.btn{display:inline-block;padding:.85rem 1.5rem;border-radius:99px;background:var(--paper);color:#000;font:700 .9rem var(--b);text-decoration:none;border:0;cursor:pointer;transition:background .2s,transform .2s,opacity .2s}
+.btn:hover:not(:disabled){background:var(--pink);transform:translateY(-1px)}
+.btn:disabled{opacity:.55;cursor:wait}
+.ghost{background:transparent;color:var(--paper);border:1px solid #3a3a55}
+.ghost:hover{background:rgba(255,79,139,.15);border-color:var(--pink);color:var(--paper)}
+/* overlays: fixed layers faded by scroll progress */
+.ov{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:2}
+.ov a,.ov button{pointer-events:auto}
+.hero{display:flex;flex-direction:column;justify-content:flex-end;padding:0 6vw 10vh;opacity:1}
+.hero h1{font:900 clamp(2.6rem,min(11vw,19svh),10rem)/.88 var(--d);letter-spacing:-.045em}
+.hero h1 span{display:block;overflow:hidden}
+.hero h1 i{display:block;font-style:normal;transform:translateY(105%);transition:transform 1.1s cubic-bezier(.2,.8,.2,1)}
+body.ready .hero h1 i{transform:none}
+body.ready .hero h1 span+span i{transition-delay:.12s}
+.hero-row{display:flex;justify-content:space-between;align-items:end;gap:2rem;margin-top:2.5rem;flex-wrap:wrap}
+.hero-row p{max-width:32ch;color:var(--mute)}
+/* ONLY #inside text made dark for crisp contrast over the bright galaxy core */
+.inside{display:flex;flex-direction:column;justify-content:center;padding:0 8vw;opacity:1}
+.inside>*{opacity:0;transform:translateY(30px);transition:.7s}
+.inside .on{opacity:1;transform:none}
+.inside h2{font:900 clamp(2.2rem,6.5vw,5.5rem)/.95 var(--d);letter-spacing:-.03em;max-width:15ch;color:#0b0718;text-shadow:0 2px 26px rgba(255,255,255,.38)}
+.inside p{font:700 clamp(1rem,2vw,1.5rem) var(--d);margin-top:1.2rem;color:#160d2e;text-shadow:0 1px 18px rgba(255,255,255,.42)}
+.act{padding:12vh 6vw;display:flex;flex-direction:column}
+.act h2{font:900 clamp(1.8rem,4.5vw,3.6rem)/1 var(--d);letter-spacing:-.03em;max-width:14ch}
+.act p{color:var(--mute);max-width:40ch;margin-top:1rem}
+#a-craft{justify-content:flex-end;align-items:flex-end;text-align:right}
+#a-craft p{margin-left:auto}
+#a-craft .hint{font-size:.82rem;color:var(--lilac);letter-spacing:.04em;text-transform:uppercase;margin-top:.75rem}
+/* ACT 4: contact floats over the swarm, no box. A soft dark halo keeps it readable. */
+#a-contact{justify-content:center;align-items:flex-end;padding:6rem 7vw 3rem;pointer-events:none}
+.contact-panel{position:relative;width:min(460px,100%);pointer-events:none}
+.contact-panel::before{content:"";position:absolute;inset:-22% -30% -22% -25%;background:radial-gradient(closest-side,rgba(0,0,0,.78),rgba(0,0,0,.45) 60%,transparent);z-index:-1;pointer-events:none}
+#a-contact.active .contact-panel{pointer-events:auto}
+.contact-panel h2{font:900 clamp(2rem,4vw,3.3rem)/.95 var(--d);letter-spacing:-.035em;max-width:11ch;margin-bottom:1rem}
+.contact-direct{display:flex;gap:1.4rem;flex-wrap:wrap;font-size:.92rem;margin-bottom:2.2rem}
+.contact-direct a,.links a{text-decoration:none;color:var(--paper);background:linear-gradient(90deg,var(--lilac),var(--pink)) left bottom/0 1px no-repeat;padding-bottom:2px;transition:background-size .35s,color .2s}
+.contact-direct a:hover,.links a:hover{background-size:100% 1px;color:#fff}
+#cform{display:flex;flex-direction:column;gap:1.5rem}
+.f{position:relative}
+.cfield{width:100%;background:transparent;border:0;border-bottom:1px solid rgba(236,236,246,.18);border-radius:0;padding:1.3rem 0 .55rem;color:var(--paper);font:400 1rem var(--b);resize:none}
+.cfield:focus{outline:none}
+.f label{position:absolute;left:0;top:1.3rem;color:var(--mute);font-size:1rem;pointer-events:none;transition:transform .3s cubic-bezier(.2,.8,.2,1),color .3s;transform-origin:left top}
+.cfield:focus+label,.cfield:not(:placeholder-shown)+label{transform:translateY(-1.15rem) scale(.78);color:var(--lilac)}
+.f i{position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,var(--lilac),var(--pink));transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.cfield:focus~i{transform:scaleX(1)}
+textarea.cfield{height:5.5rem}
+.cform-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-top:.4rem}
+#csubmit{position:relative;padding:1rem 2rem;background:var(--paper);color:#000;box-shadow:0 0 0 0 rgba(255,79,139,0);transition:background .3s,box-shadow .4s,transform .2s}
+#csubmit:hover{background:var(--pink);color:#fff;box-shadow:0 0 40px 2px rgba(255,79,139,.45)}
+#csubmit:active{transform:scale(.97)}
+#csubmit:disabled{opacity:.6;cursor:wait}
+#cstatus{font-size:.86rem;color:var(--lilac);min-height:1.2em}
+#cstatus.err{color:var(--pink)}
+.links{display:flex;gap:1.6rem;flex-wrap:wrap;align-items:center;margin-top:2.2rem;font-size:.9rem}
+.links .btn{padding:.65rem 1.2rem;font-size:.85rem}
+/* HUD */
+.hud{position:fixed;z-index:5;font:600 .85rem var(--b)}
+#top{top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:max(1.2rem,env(safe-area-inset-top)) max(6vw,env(safe-area-inset-right)) 1.2rem max(6vw,env(safe-area-inset-left))}
+#top .logo{font:900 1.1rem var(--d);text-decoration:none}
+#top nav{display:flex;gap:1.4rem;align-items:center}
+#top nav a{text-decoration:none;color:var(--mute)}
+#top nav a.cur,#top nav a:hover{color:var(--paper)}
+#prog{right:2rem;top:50%;transform:translateY(-50%);width:2px;height:30vh;background:var(--line)}
+#prog i{display:block;width:100%;background:var(--lilac);height:0}
+/* drawer */
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(480px,100%);background:rgba(6,6,12,.92);backdrop-filter:blur(16px);border-left:1px solid var(--line);z-index:8;transform:translateX(100%);visibility:hidden;transition:transform .7s cubic-bezier(.2,.8,.2,1),visibility 0s .7s;overflow-y:auto;overscroll-behavior:contain;padding:2.2rem}
+#drawer.open{transform:none;visibility:visible;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+#drawer .media{aspect-ratio:16/10;border-radius:14px;overflow:hidden;background:#0d0a1f;margin-bottom:1.6rem;display:grid;place-items:center;color:var(--mute);font-size:.85rem;text-align:center}
+#drawer video{width:100%;height:100%;object-fit:cover}
+#drawer h3{font:900 1.8rem/1.05 var(--d);margin-bottom:1.2rem}
+#drawer dl{display:grid;grid-template-columns:auto 1fr;gap:.4rem 1.2rem;margin-bottom:1.4rem;font-size:.9rem}
+#drawer dt{color:var(--mute)}
+#drawer h4{font:700 .95rem var(--d);color:var(--lilac);margin:1.2rem 0 .3rem}
+#drawer p{color:#c4c4d8}
+/* cursor */
+#cur{position:fixed;left:0;top:0;width:14px;height:14px;border:1.5px solid var(--paper);border-radius:50%;pointer-events:none;z-index:20;transform:translate(-50%,-50%);transition:width .25s,height .25s,background .25s;display:grid;place-items:center;font:700 0 var(--d);color:#000}
+#cur.view{width:74px;height:74px;background:var(--paper);font-size:.64rem}
+@media(hover:none){#cur{display:none}}
+.h-touch{display:none}
+@media(hover:none){.h-mouse{display:none}.h-touch{display:inline}}
+@media(max-width:900px){
+  #a-contact{align-items:center;justify-content:flex-end;padding:5rem 5vw 1.5rem}
+  .contact-panel{max-height:80vh;overflow-y:auto}
+  /* the halo can't sit inside a scrolling panel (it gets clipped), so the fade lives on the layer instead */
+  .contact-panel::before{display:none}
+  #a-contact::before{content:"";position:absolute;left:0;right:0;bottom:0;height:72%;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.8) 35%,rgba(0,0,0,.9));pointer-events:none;z-index:-1}
+}
+@media(max-width:800px){
+  #top{padding:max(.8rem,env(safe-area-inset-top)) 5vw .8rem}
+  #top nav{gap:.3rem}
+  #top nav a{font-size:.8rem;padding:.55rem .4rem}
+  #prog{right:max(.5rem,env(safe-area-inset-right));height:22vh}
+  .hero{padding:0 6vw calc(13svh + env(safe-area-inset-bottom))}
+  .hero-row{margin-top:1.6rem;gap:1.2rem}
+  .hero-row .btn{padding:1rem 1.7rem}
+  .inside{padding:0 7vw}
+  .act{padding:calc(5.2rem + env(safe-area-inset-top)) 6vw 2rem}
+  .act h2{font-size:clamp(1.7rem,8vw,2.4rem)}
+  .act p{font-size:.95rem}
+  #a-work h2,#a-work p,#a-craft h2,#a-craft p{text-shadow:0 1px 16px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,.6)}
+  #a-work{justify-content:flex-start}
+  #a-craft{justify-content:flex-start;align-items:flex-start;text-align:left}
+  #a-craft p{margin-left:0}
+  #drawer{padding:calc(1.2rem + env(safe-area-inset-top)) 1.2rem 0;border-left:0}
+  #drawer h3{font-size:1.5rem}
+  .drawer-back{position:sticky;bottom:0;margin-top:1.2rem!important;padding:1.6rem 0 calc(1rem + env(safe-area-inset-bottom));background:linear-gradient(rgba(6,6,12,0),rgba(6,6,12,.97) 40%)}
+  #drawer .btn{width:100%;padding:1rem}
+  #a-contact{padding:0 5vw calc(1rem + env(safe-area-inset-bottom));align-items:stretch;justify-content:flex-end}
+  .contact-panel{width:100%;max-height:calc(100svh - 9rem);scrollbar-width:none}
+  .contact-panel::-webkit-scrollbar{display:none}
+  .contact-panel h2{font-size:clamp(1.7rem,8vw,2.3rem);margin-bottom:.4rem}
+  .contact-direct{gap:0 1.2rem;margin-bottom:.4rem;font-size:.88rem}
+  .contact-direct a{padding:.5rem 0 .3rem}
+  #cform{gap:.6rem}
+  .cfield{font-size:16px;padding:1.15rem 0 .45rem} /* 16px stops iOS zooming in on focus */
+  .f label{top:1.15rem}
+  textarea.cfield{height:3.6rem}
+  .cform-row{flex-direction:column-reverse;align-items:stretch;gap:.6rem}
+  #cstatus:empty{display:none}
+  #csubmit{width:100%}
+  .links{margin-top:.9rem;gap:.3rem 1.3rem}
+  .links a:not(.btn){padding:.5rem 0 .3rem}
+}
+@media(max-width:380px){
+  #top .logo{font-size:1rem}
+  #top nav{gap:0}
+  #top nav a{font-size:.74rem;padding:.55rem .32rem}
+}
+/* phones held sideways: short screens need everything tighter */
+@media(max-height:500px) and (orientation:landscape){
+  .hero{padding-bottom:calc(8svh + env(safe-area-inset-bottom))}
+  .hero-row{margin-top:1rem}
+  .act{padding-top:4.2rem;padding-left:max(6vw,env(safe-area-inset-left))}
+  .act p{max-width:56ch}
+  #inside h2{font-size:clamp(1.8rem,9svh,3rem)}
+  #a-contact{align-items:flex-end;justify-content:flex-end;padding:3.8rem max(5vw,env(safe-area-inset-right)) calc(.8rem + env(safe-area-inset-bottom)) 5vw}
+  .contact-panel{width:min(440px,100%);max-height:calc(100svh - 4.8rem);overflow-y:auto;scrollbar-width:none}
+  .contact-panel::before{display:none}
+  #a-contact::before{content:"";position:absolute;top:0;right:0;bottom:0;left:auto;width:62%;height:auto;background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.85) 30%);pointer-events:none;z-index:-1}
+  .contact-panel h2{font-size:1.8rem;margin-bottom:.4rem}
+  .contact-direct{margin-bottom:.4rem}
+  #cform{gap:.5rem}
+  .cfield{font-size:16px}
+  textarea.cfield{height:3.2rem}
+  #cstatus:empty{display:none}
+  .links{margin-top:.8rem}
+}
+</style>
+</head>
+<body class="lock">
+<div id="pre" aria-hidden="false">
+  <div id="pct">0</div>
+  <p id="pre-msg">warming up the galaxy…</p>
+  <div id="bar"></div>
+</div>
+<canvas id="gl"></canvas>
+<div id="track"></div>
+
+<!-- ACT 1: galaxy hero -->
+<header class="ov hero" id="hero">
+<h1><span><i>Rayan</i></span><span><i>builds.</i></span></h1>
+<div class="hero-row"><p>Full-stack .NET dev from Hyderabad. Enterprise apps, locked-down security and AI that actually ships. No cap.</p><a class="btn" href="#" data-jump=".34">See the work</a></div>
+</header>
+<div class="ov inside" id="inside"><h2>Welcome to my corner of the universe.</h2><p>.NET · SQL · Security · AI</p><p>Built for scale, shipped for real.</p></div>
+
+<!-- ACT 2: helix showcase -->
+<section class="ov act" id="a-work"><h2>Stuff I shipped</h2><p>Six projects orbiting the stack. Tap a frame to open the case study.</p></section>
+
+<!-- ACT 3: morphing particle swarm -->
+<section class="ov act" id="a-craft"><h2>The stack hits different</h2><p>WinForms, ASP.NET Core, .NET MAUI, SQL Server, Azure, JWT and BCrypt security, plus fine-tuned LLMs. Oracle Certified Generative AI Professional, 2025.</p><p class="hint"><span class="h-mouse">Drag to spin · Click to fire a neural pulse</span><span class="h-touch">Swipe sideways to spin · Tap to fire a neural pulse</span></p></section>
+
+<!-- ACT 4: contact form floating over the swarm -->
+<section class="ov act" id="a-contact">
+  <div class="contact-panel">
+    <h2>Let’s build something.</h2>
+    <div class="contact-direct">
+      <a href="mailto:modrayanali@gmail.com">modrayanali@gmail.com</a>
+      <a href="tel:+917416183563">+91 74161 83563</a>
+    </div>
+    <form id="cform" novalidate>
+      <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">
+      <div class="f"><input class="cfield" id="cf-name" type="text" name="name" placeholder=" " required autocomplete="name"><label for="cf-name">Your name</label><i></i></div>
+      <div class="f"><input class="cfield" id="cf-email" type="email" name="email" placeholder=" " required autocomplete="email"><label for="cf-email">Your email</label><i></i></div>
+      <div class="f"><textarea class="cfield" id="cf-msg" name="message" placeholder=" " required></textarea><label for="cf-msg">What are we building?</label><i></i></div>
+      <div class="cform-row">
+        <span id="cstatus" role="status" aria-live="polite"></span>
+        <button class="btn" id="csubmit" type="submit">Send message</button>
+      </div>
+    </form>
+    <div class="links">
+      <a class="btn ghost" href="resume.pdf" download>Download resume</a>
+      <a href="https://linkedin.com/in/mohammed-rayan-ali" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://github.com/rynalix" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</section>
+
+<div class="hud" id="top"><a class="logo" href="#" data-jump="0">MRA.</a><nav><a href="#" data-jump=".34">Work</a><a href="#" data-jump=".8">Craft</a><a href="#" data-jump="1">Contact</a><a href="resume.pdf" download>Resume</a></nav></div>
+<div class="hud" id="prog"><i></i></div>
+<aside id="drawer" aria-hidden="true"><div class="media" id="dm"></div><h3 id="dt"></h3><dl id="dd"></dl><h4>Challenge</h4><p id="dc"></p><h4>Outcome</h4><p id="do"></p><p class="drawer-back" style="margin-top:2rem"><button class="btn" id="back">Back to the flow</button></p></aside>
+<div id="cur">VIEW</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+
+/* ---------- CONFIG: Paste your Web3Forms key here ---------- */
+const WEB3FORMS_KEY='a9ee5472-aee1-47e7-bdc2-d3079b98010a';
+
+/* ---------- PROJECT DATA ---------- */
+const PROJECTS=[
+{t:'AI-integrated ERP',role:'Full-stack lead',year:'2025',v:'xyz.mp4',hue:265,stack:'ASP.NET Core, SQL Server, SignalR, LLM, Oracle Cloud AI',c:'Sales, purchases, stock and accounts lived in separate tools, and managers waited days for reports they couldn’t query themselves.',o:'One ERP with rights-based menus, live updates and fast ledger and outstanding reports, plus an AI layer: ask in plain English, get charts and sales and stock forecasts back.'},
+{t:'Secure auth platform',role:'Backend + security',year:'2024',v:'yoyo.mp4',hue:330,stack:'ASP.NET Core, JWT, BCrypt, OAuth 2.0',c:'Several apps needed one trustworthy login with MFA instead of each rolling its own.',o:'Central OTP + JWT service with refresh rotation and an audit log. Hackers left on read.'},
+{t:'Cloud data platform',role:'Cloud + DevOps',year:'2024',v:'db.mp4',hue:230,stack:'Azure, Azure SQL, Docker, CI/CD',c:'Data jobs had no backups, no monitoring and no plan for when things break.',o:'Azure deployment with automated backups, alerting and a tested disaster-recovery path.'},
+{t:'Backend services platform',role:'Founder + full-stack',year:'2026',v:'vid.mp4',hue:190,stack:'ASP.NET Core, SQL Server, Azure, REST APIs, SDKs',c:'Every site needs forms, uploads, analytics and webhooks, and devs keep rebuilding the same backend for each one.',o:'Finished, plug-in backend services instead of raw building blocks: form backend, file uploads, analytics, webhooks and more. One account, one project, many services, one dashboard, with shared auth, API keys, rate limiting and billing underneath.'},
+{t:'RayForms',role:'Founder + full-stack',year:'2026',v:'xyz.mp4',hue:295,stack:'ASP.NET Core, LLM, SQL Server',c:'Google Forms makes you build every question by hand, and responses land as a wall of rows nobody reads.',o:'Describe your form in plain English and AI builds it. Responses come back summarized with themes, sentiment and insights instead of a raw spreadsheet. Google Forms, but next level.'}];
+
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=s=>document.querySelector(s);
+
+/* ---------- Web Audio: intro swell + hover blips only ----------
+   Browsers block audio until the visitor clicks, taps or presses a key, so the intro
+   plays at launch if the browser allows it, otherwise on the first interaction. */
+let ac=null,introDone=false,entered=false;
+function blip(f,d=.18,v=.03){
+  if(!ac||ac.state!=='running')return;
+  const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
+  g.gain.setValueAtTime(0,ac.currentTime);g.gain.linearRampToValueAtTime(v,ac.currentTime+.01);
+  g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d);
+}
+function playSyncedIntro(){
+  if(!ac)return;
+  const now=ac.currentTime;
+  const bus=ac.createGain();
+  bus.gain.setValueAtTime(.0001,now);
+  bus.gain.linearRampToValueAtTime(.26,now+.22);
+  bus.gain.exponentialRampToValueAtTime(.0001,now+2.8);
+  bus.connect(ac.destination);
+
+  // Deep cinematic sub impact + drop
+  const sub=ac.createOscillator();
+  sub.type='sine';
+  sub.frequency.setValueAtTime(115,now);
+  sub.frequency.exponentialRampToValueAtTime(42,now+1.35);
+  sub.connect(bus);sub.start(now);sub.stop(now+2.6);
+
+  // Sweeping warm fifth/ninth pad synced to the 1.0s curtain lift
+  const filt=ac.createBiquadFilter();
+  filt.type='lowpass';
+  filt.frequency.setValueAtTime(180,now);
+  filt.frequency.exponentialRampToValueAtTime(2400,now+.75);
+  filt.frequency.exponentialRampToValueAtTime(340,now+2.7);
+  filt.connect(bus);
+
+  [146.83,220,293.66,369.99,440].forEach((f,i)=>{
+    const o=ac.createOscillator(),g=ac.createGain();
+    o.type=i%2?'triangle':'sawtooth';
+    o.frequency.setValueAtTime(f*.98,now);
+    o.frequency.exponentialRampToValueAtTime(f,now+.65);
+    g.gain.value=.09;
+    o.connect(g).connect(filt);o.start(now);o.stop(now+2.8);
+  });
+}
+function unlockAudio(){
+  ac??=new AudioContext();
+  ac.resume().then(()=>{if(ac.state==='running'&&entered&&!introDone){introDone=true;playSyncedIntro()}}).catch(()=>{});
+}
+['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,unlockAudio,{passive:true}));
+
+/* ---------- preloader: launches on its own ---------- */
+let pl=0;
+function launchSite(){
+  if(entered)return;entered=true;
+  $('#pre').classList.add('done');$('#pre').setAttribute('aria-hidden','true');
+  document.body.classList.remove('lock');document.body.classList.add('ready');
+  unlockAudio();
+}
+const tick=setInterval(()=>{
+  pl=Math.min(100,pl+Math.ceil(Math.random()*9));$('#pct').textContent=pl;$('#bar').style.width=pl+'%';
+  if(pl>=100){clearInterval(tick);setTimeout(launchSite,250)}
+},reduce?5:35);
+
+/* ---------- renderer, post, lights ---------- */
+const R=new THREE.WebGLRenderer({canvas:$('#gl'),antialias:true});
+let dpr=Math.min(devicePixelRatio,innerWidth<800?1.5:2);R.setPixelRatio(dpr);
+R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.15;R.setClearColor(0x000000);
+const S=new THREE.Scene();S.fog=new THREE.FogExp2(0x000000,.035);
+const C=new THREE.PerspectiveCamera(60,1,.01,200);
+const pm=new THREE.PMREMGenerator(R);S.environment=pm.fromScene(new RoomEnvironment(),.04).texture;pm.dispose();
+S.add(new THREE.HemisphereLight(0x8a7cff,0x050510,.6));
+const key=new THREE.DirectionalLight(0xffffff,1.5);key.position.set(5,10,6);S.add(key);
+const composer=new EffectComposer(R);composer.addPass(new RenderPass(S,C));
+const bloom=new UnrealBloomPass(new THREE.Vector2(1,1),.5,.4,.72);composer.addPass(bloom);composer.addPass(new OutputPass());
+
+/* ---------- ACT 1: galaxy ---------- */
+const N=innerWidth<800?40000:90000,pos=new Float32Array(N*3),col=new Float32Array(N*3);
+const cin=new THREE.Color(0xffb08a),cmid=new THREE.Color(0xff4f8b),cout=new THREE.Color(0x4a3cff);
+for(let i=0;i<N;i++){const r=Math.pow(Math.random(),1.6)*9,b=(i%5)/5*Math.PI*2,sp=r*.9,
+ rnd=()=>Math.pow(Math.random(),3)*(Math.random()<.5?1:-1)*(.25+r*.12);
+ pos[i*3]=Math.cos(b+sp)*r+rnd();pos[i*3+1]=rnd()*.5;pos[i*3+2]=Math.sin(b+sp)*r+rnd();
+ const k=r/9,cc=k<.35?cin.clone().lerp(cmid,k/.35):cmid.clone().lerp(cout,(k-.35)/.65);col.set([cc.r,cc.g,cc.b],i*3)}
+const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.BufferAttribute(pos,3));gg.setAttribute('color',new THREE.BufferAttribute(col,3));
+const gal=new THREE.Points(gg,new THREE.PointsMaterial({size:.02,vertexColors:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));S.add(gal);
+const sg=new THREE.BufferGeometry(),sp=new Float32Array(6000);for(let i=0;i<6000;i++)sp[i]=(Math.random()-.5)*120;
+sg.setAttribute('position',new THREE.BufferAttribute(sp,3));S.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xaaaacc,size:.08,fog:false})));
+
+/* ---------- pointer-reactive dust ---------- */
+const dg=new THREE.BufferGeometry(),da=new Float32Array(9000);
+for(let i=0;i<3000;i++){da[i*3]=(Math.random()-.5)*40;da[i*3+1]=12-Math.random()*105;da[i*3+2]=(Math.random()-.5)*40}
+dg.setAttribute('position',new THREE.BufferAttribute(da,3));
+const dust=new THREE.Points(dg,new THREE.PointsMaterial({color:0x8a7cff,size:.06,transparent:true,opacity:.55,depthWrite:false}));S.add(dust);
+
+/* ---------- ACT 2: helix of project frames ---------- */
+const HY=-40,STEP=1.15,DROP=2.4,RAD=5,nodes=[];
+function art(p,i){const cv=document.createElement('canvas');cv.width=1024;cv.height=640;const x=cv.getContext('2d');
+ const g=x.createLinearGradient(0,0,1024,640);g.addColorStop(0,`hsl(${p.hue},70%,18%)`);g.addColorStop(1,`hsl(${p.hue+50},80%,6%)`);x.fillStyle=g;x.fillRect(0,0,1024,640);
+ let s=i*9301+49297;const rn=()=>(s=(s*9301+49297)%233280)/233280;
+ x.globalCompositeOperation='lighter';
+ for(let k=0;k<26;k++){x.strokeStyle=`hsla(${p.hue+rn()*80},90%,65%,${.15+rn()*.3})`;x.lineWidth=1+rn()*3;x.beginPath();const cx=rn()*1024,cy=rn()*640,r=40+rn()*260;x.arc(cx,cy,r,rn()*6,rn()*6+2);x.stroke()}
+ x.globalCompositeOperation='source-over';x.fillStyle='#fff';let fs=64;do{x.font=`900 ${fs}px Unbounded, sans-serif`;fs-=4}while(x.measureText(p.t).width>910&&fs>30);x.fillText(p.t,56,560);
+ x.font='600 28px Manrope, sans-serif';x.fillStyle='rgba(255,255,255,.7)';x.fillText(p.year+'  ·  '+p.role,58,606);return cv}
+const planeG=new THREE.PlaneGeometry(3.4,2.125);
+PROJECTS.forEach((p,i)=>{const tex=new THREE.CanvasTexture(art(p,i));tex.colorSpace=THREE.SRGBColorSpace;
+ const m=new THREE.Mesh(planeG,new THREE.MeshStandardMaterial({map:tex,emissive:0xffffff,emissiveMap:tex,emissiveIntensity:.55,roughness:.35,metalness:.2,side:THREE.DoubleSide}));
+ const a=i*STEP,y=HY-i*DROP,node=new THREE.Group();node.position.set(Math.cos(a)*RAD,y,Math.sin(a)*RAD);node.lookAt(Math.cos(a)*30,y,Math.sin(a)*30);
+ node.add(m);m.userData={i,h:0,ht:0};node.userData={a,y};S.add(node);nodes.push(m)});
+document.fonts.ready.then(()=>nodes.forEach(m=>{const i=m.userData.i;m.material.map.image=art(PROJECTS[i],i);m.material.map.needsUpdate=true}));
+
+/* ---------- ACT 3 & 4: morphing particle swarm ----------
+   GPU particles that morph between shapes. Hover scatters them around the cursor,
+   drag spins it, click morphs to the next shape. Add a shape by pushing a
+   function (i, count, random) => [x, y, z] into SHAPES. */
+const SY=-78;
+const gyroRoot=new THREE.Group();gyroRoot.position.y=SY;S.add(gyroRoot);
+const gyroSpin=new THREE.Group();gyroRoot.add(gyroSpin);
+const PC=innerWidth<800?7000:14000;
+const SHAPES=[
+ (i,n)=>{const y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),a=i*2.39996;return[Math.cos(a)*r*1.9,y*1.9,Math.sin(a)*r*1.9]},             // sphere
+ (i,n,q)=>{const t=i/n*Math.PI*2,r=Math.cos(3*t)+2,j=()=>(Math.random()-.5)*.45*q;return[r*Math.cos(2*t)*.62+j(),-Math.sin(3*t)*.62+j(),r*Math.sin(2*t)*.62+j()]}, // torus knot
+ (i,n,q)=>{const t=i/n,k=i%12,a=t*Math.PI*8,y=(t-.5)*4.4;if(k<10){const o=(k%2)*Math.PI;return[Math.cos(a+o)*1.15,y,Math.sin(a+o)*1.15]}
+   const u=q*2-1;return[Math.cos(a)*1.15*u,y,Math.sin(a)*1.15*u]},                                                          // DNA helix
+ (i,n,q)=>{const e=i%12,ax=e>>2,b=e&3,v=q*2-1,s1=b&1?1:-1,s2=b&2?1:-1,j=()=>(Math.random()-.5)*.06,p=[0,0,0];
+   p[ax]=v;p[(ax+1)%3]=s1;p[(ax+2)%3]=s2;return p.map(c=>c*1.45+j())}];                                                      // cube lattice
+let shapeI=0,pulseWave=0;
+const aFrom=new Float32Array(PC*3),aTo=new Float32Array(PC*3),aR=new Float32Array(PC);
+const fill=(arr,k)=>{for(let i=0;i<PC;i++)arr.set(SHAPES[k](i,PC,Math.random()),i*3)};
+fill(aFrom,0);fill(aTo,0);for(let i=0;i<PC;i++)aR[i]=Math.random();
+const sgeo=new THREE.BufferGeometry();
+sgeo.setAttribute('position',new THREE.BufferAttribute(aTo.slice(),3));
+sgeo.setAttribute('aFrom',new THREE.BufferAttribute(aFrom,3));sgeo.setAttribute('aTo',new THREE.BufferAttribute(aTo,3));sgeo.setAttribute('aR',new THREE.BufferAttribute(aR,1));
+const swarm=new THREE.Points(sgeo,new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+ uniforms:{uMix:{value:1},uTime:{value:0},uHover:{value:0},uPulse:{value:0},uSize:{value:26*dpr},uPtr:{value:new THREE.Vector3(9,9,9)}},
+ vertexShader:`uniform float uMix,uTime,uHover,uPulse,uSize;uniform vec3 uPtr;attribute vec3 aFrom,aTo;attribute float aR;varying float vHeat,vR;
+ void main(){float m=smoothstep(0.,1.,clamp(uMix*1.5-aR*.5,0.,1.));vec3 p=mix(aFrom,aTo,m);vec3 n=normalize(p+1e-4);
+  p+=n*sin(m*3.14159)*(.5+aR*.9);                       // swirl outward mid-morph
+  p+=n*sin(uTime*1.4+aR*6.283)*.035;                    // breathing
+  p*=1.+uPulse*(.12+aR*.3);                             // click shockwave
+  vec3 d=p-uPtr;float f=uHover*smoothstep(1.25,0.,length(d));p+=normalize(d+1e-4)*f*.95; // cursor scatter
+  vHeat=max(f,uPulse*.5);vR=aR;vec4 mv=modelViewMatrix*vec4(p,1.);gl_PointSize=uSize*(1.+f*1.3)/-mv.z;gl_Position=projectionMatrix*mv;}`,
+ fragmentShader:`varying float vHeat,vR;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;float a=smoothstep(.5,0.,d);
+  vec3 c=mix(vec3(.66,.61,1.),vec3(1.,.31,.55),vR*.55+vHeat*.45);c=mix(c,vec3(1.),vHeat*.45);gl_FragColor=vec4(c*a*.9,a);}`}));
+swarm.frustumCulled=false;gyroSpin.add(swarm);
+
+// Invisible hit sphere for hover, drag-to-spin and click-to-morph
+const hitSphere=new THREE.Mesh(new THREE.SphereGeometry(2.6,16,16),new THREE.MeshBasicMaterial({visible:false}));gyroRoot.add(hitSphere);
+let gyroHov=false,dragging=false,dragDist=0,lastX=0,lastY=0,rotVX=.05,rotVY=.2;
+const localHit=new THREE.Vector3();
+function triggerNeuralPulse(power=1){
+  pulseWave=Math.min(1.4,pulseWave+power*.8);rotVY+=1.1*power;
+  const u=swarm.material.uniforms;if(u.uMix.value<.85)return;   // let the current morph finish
+  shapeI=(shapeI+1)%SHAPES.length;aFrom.set(aTo);fill(aTo,shapeI);u.uMix.value=0;
+  sgeo.attributes.aFrom.needsUpdate=sgeo.attributes.aTo.needsUpdate=true;
+}
+
+/* ---------- scroll choreography: progress 0..1 -> camera pose ---------- */
+const V=THREE.Vector3,A={p:new V(),t:new V()},B={p:new V(),t:new V()},goal={p:new V(),t:new V()};
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,cl=v=>Math.min(1,Math.max(0,v));
+const galCam=(e,o)=>{const d=22-e*20.5,tl=1.05-e*.75;o.p.set(0,Math.sin(tl)*d,Math.cos(tl)*d);o.t.set(0,0,0)};
+const fit=()=>Math.min(2.2,Math.pow(Math.min(1,C.aspect),-.85)); // 1 on landscape, ~1.9 on phones
+const helCam=(s,o)=>{const k=s*(PROJECTS.length-1),a=k*STEP,y=HY-k*DROP;const hr=RAD+6*fit();o.p.set(Math.cos(a)*hr,y+1.2,Math.sin(a)*hr);o.t.set(Math.cos(a)*RAD,y,Math.sin(a)*RAD)};
+const scuCam=(s,o)=>{
+  const F=fit(),a=s*1.4,r=(6.4+s*2.2)*F;
+  const shift=(innerWidth>900?2.25:0)*ease(cl((s-.52)/.36));
+  const lift=C.aspect<1?ease(cl((s-.6)/.3))*2.3*F:0; // phones: swarm rises above the contact form
+  const rx=Math.cos(a)*shift,rz=-Math.sin(a)*shift;
+  o.p.set(Math.sin(a)*r+rx,SY+.45-lift,Math.cos(a)*r+rz);
+  o.t.set(rx,SY-lift,rz);
+};
+const mix=(e,o)=>{o.p.lerpVectors(A.p,B.p,e);o.t.lerpVectors(A.t,B.t,e)};
+function pose(P,o){
+ if(P<.25)galCam(ease(cl(P/.25/.75)),o);
+ else if(P<.32){galCam(1,A);helCam(0,B);mix(ease((P-.25)/.07),o)}
+ else if(P<.66)helCam((P-.32)/.34,o);
+ else if(P<.72){helCam(1,A);scuCam(0,B);mix(ease((P-.66)/.06),o)}
+ else scuCam((P-.72)/.28,o)}
+
+/* ---------- input ---------- */
+let P=0,sP=0,mx=0,my=0,smx=0,smy=0,focus=-1,lw=innerWidth,lh=innerHeight,formFocus=false;
+const setPtr=e=>ptr.set(e.clientX/lw*2-1,-(e.clientY/lh)*2+1);const ptr=new THREE.Vector2(9,9),ray=new THREE.Raycaster(),cur=$('#cur');
+const maxScroll=()=>document.documentElement.scrollHeight-innerHeight;
+addEventListener('scroll',()=>{if(!formFocus)P=cl(scrollY/maxScroll())},{passive:true});
+// Mobile keyboards can nudge the page while typing; hold the contact act in place until the field loses focus
+$('#cform').addEventListener('focusin',()=>{formFocus=true;P=1});
+$('#cform').addEventListener('focusout',()=>{formFocus=false;P=cl(scrollY/maxScroll())});
+addEventListener('pointermove',e=>{
+  mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;
+  setPtr(e);
+  cur.style.left=e.clientX+'px';cur.style.top=e.clientY+'px';
+  if(dragging){
+    const dx=e.clientX-lastX,dy=e.clientY-lastY;
+    dragDist+=Math.hypot(dx,dy);
+    rotVY+=dx*.012;rotVX+=dy*.012;
+    lastX=e.clientX;lastY=e.clientY;
+  }
+});
+document.querySelectorAll('[data-jump]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();if(focus>=0)close();scrollTo({top:+a.dataset.jump*maxScroll(),behavior:'smooth'})}));
+
+/* ---------- case-study drawer ---------- */
+const dr=$('#drawer');
+function open(i){const p=PROJECTS[i];focus=i;document.body.classList.add('lock');
+ $('#dm').innerHTML=`<video src="${p.v}" autoplay muted loop playsinline></video>`;$('#dm video').onerror=()=>$('#dm').textContent='Add '+p.v+' to show the demo';
+ $('#dt').textContent=p.t;$('#dd').innerHTML=`<dt>Role</dt><dd>${p.role}</dd><dt>Year</dt><dd>${p.year}</dd><dt>Stack</dt><dd>${p.stack}</dd>`;
+ $('#dc').textContent=p.c;$('#do').textContent=p.o;dr.classList.add('open');dr.setAttribute('aria-hidden','false');}
+function close(){focus=-1;document.body.classList.remove('lock');dr.classList.remove('open');dr.setAttribute('aria-hidden','true');$('#dm').innerHTML=''}
+$('#back').onclick=close;addEventListener('keydown',e=>{if(e.key==='Escape'&&focus>=0)close()});
+
+let hov=-1,downX=0,downY=0,downNode=-1;
+// Touch has no hover, so raycast at the finger the moment it lands
+function pick(e){
+  setPtr(e);ray.setFromCamera(ptr,C);
+  if(sP>.3&&sP<.68){const h=ray.intersectObjects(nodes)[0];hov=h?h.object.userData.i:-1}
+  else if(sP>=.68){const h=ray.intersectObject(hitSphere)[0];gyroHov=!!h;if(h){localHit.copy(h.point);gyroSpin.worldToLocal(localHit)}}
+}
+addEventListener('pointerdown',e=>{
+  if(!entered||e.target.closest('a,button,#drawer,.contact-panel,input,textarea'))return;
+  if(e.pointerType!=='mouse')pick(e);
+  downX=e.clientX;downY=e.clientY;downNode=focus<0?hov:-1;
+  if(downNode<0&&gyroHov&&focus<0){dragging=true;dragDist=0;lastX=e.clientX;lastY=e.clientY}
+});
+// Open / morph on release, and only if the finger didn't move (so swipes still scroll)
+addEventListener('pointerup',e=>{
+  const moved=Math.hypot(e.clientX-downX,e.clientY-downY);
+  if(downNode>=0&&moved<10&&focus<0)open(downNode);
+  downNode=-1;
+  if(dragging){dragging=false;if(dragDist<8&&moved<10)triggerNeuralPulse(1.1)}
+  if(e.pointerType!=='mouse')setTimeout(()=>ptr.set(9,9),700);
+});
+addEventListener('pointercancel',()=>{dragging=false;downNode=-1;ptr.set(9,9)});
+
+
+/* ---------- Web3Forms contact form handler ---------- */
+$('#cform').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const f=e.target,st=$('#cstatus'),btn=$('#csubmit');
+  st.classList.remove('err');
+  const name=f.name.value.trim(),email=f.email.value.trim(),msg=f.message.value.trim();
+  if(!name||!email||!msg){st.textContent='Fill in all three fields first.';st.classList.add('err');return}
+  if(WEB3FORMS_KEY==='YOUR_WEB3FORMS_ACCESS_KEY'){
+    st.textContent='Paste your Web3Forms access_key in the script first.';
+    st.classList.add('err');
+    return;
+  }
+
+  btn.disabled=true;btn.textContent='Sending…';st.textContent='';
+  try{
+    const res=await fetch('https://api.web3forms.com/submit',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body:JSON.stringify({
+        access_key:WEB3FORMS_KEY,
+        subject:`Portfolio inquiry from ${name}`,
+        from_name:name,
+        name,email,message:msg,
+        botcheck:f.botcheck.checked
+      })
+    });
+    const data=await res.json();
+    if(data.success){
+      triggerNeuralPulse(1.4);
+      st.textContent='Message sent! I’ll get back to you soon.';
+      f.reset();
+    }else{
+      throw new Error(data.message||'Submission failed');
+    }
+  }catch(err){
+    st.textContent='Could not send right now. Try emailing directly.';
+    st.classList.add('err');
+  }finally{
+    btn.disabled=false;btn.textContent='Send message';
+  }
+});
+
+/* ---------- overlays ---------- */
+const band=(a,b,f=.025)=>cl(Math.min((P-a)/f,(b-P)/f));
+const hero=$('#hero'),bits=document.querySelectorAll('#inside>*'),aw=$('#a-work'),ak=$('#a-craft'),ao=$('#a-contact'),bar=$('#prog i'),navs=document.querySelectorAll('#top nav a[data-jump]');
+function overlays(){const q=P/.25;hero.style.opacity=Math.max(0,1-q*4);hero.style.transform=`scale(${1+Math.min(q,1)*.6})`;hero.style.pointerEvents=q<.2?'auto':'none';
+ bits.forEach((b,i)=>b.classList.toggle('on',q>.55+i*.1&&q<.98));
+ aw.style.opacity=band(.32,.66);ak.style.opacity=band(.74,.88);ao.style.opacity=band(.9,1.2);ao.classList.toggle('active',P>.9);
+ bar.style.height=P*100+'%';navs.forEach(a=>a.classList.toggle('cur',Math.abs(P-a.dataset.jump)<.1))}
+
+/* ---------- resize ---------- */
+// Only rebuild when the canvas really changes size, so the phone address bar sliding in/out doesn't flicker the scene
+const glc=$('#gl');
+function size(force){const w=glc.clientWidth||innerWidth,h=glc.clientHeight||innerHeight;if(!force&&w===lw&&h===lh)return;lw=w;lh=h;
+ R.setSize(w,h,false);composer.setSize(w,h);composer.setPixelRatio(dpr);C.aspect=w/h;C.updateProjectionMatrix()}
+addEventListener('resize',()=>size());addEventListener('orientationchange',()=>setTimeout(()=>size(true),300));size(true);
+
+/* ---------- loop ---------- */
+const clock=new THREE.Clock(),damp=(k,dt)=>1-Math.exp(-k*dt),camP=new V(0,20,20),camT=new V();let fpsT=0,fpsN=0,raf;
+function loop(){raf=requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+ sP+=(P-sP)*damp(reduce?40:6,dt);
+ smx+=(mx-smx)*damp(4,dt);smy+=(my-smy)*damp(4,dt);
+
+ if(focus>=0){const n=nodes[focus].parent,{a,y}=n.userData;goal.t.copy(n.position);{const fr=RAD+3.6*fit();goal.p.set(Math.cos(a)*fr,y+.2,Math.sin(a)*fr)}}
+ else{pose(sP,goal);const k=sP<.25?1.5*(1-ease(cl(sP/.25/.75))):.4;goal.p.x+=smx*k;goal.p.y-=smy*k}
+ camP.lerp(goal.p,damp(focus>=0?3:8,dt));camT.lerp(goal.t,damp(focus>=0?3:8,dt));C.position.copy(camP);C.lookAt(camT);
+ gal.rotation.y=t*.05+ease(cl(sP/.25/.75))*1.2;
+ dust.rotation.y+=((smx*.25)-dust.rotation.y)*damp(2,dt);dust.rotation.x+=((smy*.1)-dust.rotation.x)*damp(2,dt);
+
+ // Raycast helix frames (Act 2) or neural gyro-core (Act 3 & 4)
+ let h=-1,gh=false;
+ if(focus<0&&sP>.3&&sP<.68){
+   ray.setFromCamera(ptr,C);
+   const hit=ray.intersectObjects(nodes)[0];
+   if(hit)h=hit.object.userData.i;
+ }else if(focus<0&&sP>=.68){
+   ray.setFromCamera(ptr,C);
+   const hit=ray.intersectObject(hitSphere)[0];
+   if(hit){gh=true;localHit.copy(hit.point);gyroSpin.worldToLocal(localHit)}
+ }
+ if(h!==hov||gh!==gyroHov){
+   hov=h;gyroHov=gh;
+   cur.textContent=gh?'CLICK':'VIEW';
+   cur.classList.toggle('view',h>=0||gh);
+   if(h>=0)blip(660,.12,.02);
+   else if(gh)blip(784,.1,.014);
+ }
+
+ // Animate helix nodes
+ nodes.forEach(m=>{const u=m.userData;u.ht=(u.i===hov||u.i===focus)?1:0;u.h+=(u.ht-u.h)*damp(8,dt);m.scale.setScalar(1+u.h*.1);m.position.z=u.h*.35;m.material.emissiveIntensity=.55+u.h*.35});
+
+ // Animate the particle swarm (Act 3 & 4)
+ if(sP>.62){
+   pulseWave=Math.max(0,pulseWave-dt*1.3);
+   rotVX+=(.05-rotVX)*damp(2.4,dt);rotVY+=(.2-rotVY)*damp(2.4,dt);
+   gyroSpin.rotation.x+=rotVX*dt;gyroSpin.rotation.y+=rotVY*dt;
+   const u=swarm.material.uniforms;u.uTime.value=t;u.uMix.value=Math.min(1,u.uMix.value+dt*.7);u.uPulse.value=pulseWave;
+   u.uHover.value+=((gyroHov?1:0)-u.uHover.value)*damp(6,dt);if(gyroHov)u.uPtr.value.lerp(localHit,damp(14,dt));
+ }
+
+ overlays();composer.render(dt);
+ fpsT+=dt;fpsN++;if(fpsT>2){const fps=fpsN/fpsT;fpsT=fpsN=0;if(fps<40&&dpr>1){dpr=1;R.setPixelRatio(1);swarm.material.uniforms.uSize.value=26;size(true)}else if(fps<28)bloom.enabled=false}}
+loop();
+
+/* ---------- cleanup ---------- */
+addEventListener('pagehide',()=>{cancelAnimationFrame(raf);ac?.close();S.traverse(o=>{o.geometry?.dispose();const m=o.material;if(m){m.map?.dispose();m.dispose()}});S.environment?.dispose();composer.dispose();R.dispose()});
+</script>
+</body>
+</html>
