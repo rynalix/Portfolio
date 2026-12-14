@@ -18,7 +18,7 @@ body.lock{overflow:hidden}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--pink);outline-offset:3px}
 #gl{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;display:block;touch-action:pan-y pinch-zoom}
-#track{height:1000vh;height:1000svh}
+#track{height:1400vh;height:1400svh}
 #pre{position:fixed;inset:0;z-index:99;background:#000;display:flex;flex-direction:column;justify-content:flex-end;padding:6vw 6vw calc(6vw + env(safe-area-inset-bottom));transition:transform 1s cubic-bezier(.8,0,.2,1)}
 #pre.done{transform:translateY(-100%);pointer-events:none}
 #pct{font:900 clamp(5rem,22vw,18rem)/.85 var(--d);letter-spacing:-.04em}
@@ -49,6 +49,15 @@ body.ready .hero h1 span+span i{transition-delay:.12s}
 .act{padding:12vh 6vw;display:flex;flex-direction:column}
 .act h2{font:900 clamp(1.8rem,4.5vw,3.6rem)/1 var(--d);letter-spacing:-.03em;max-width:14ch}
 .act p{color:var(--mute);max-width:40ch;margin-top:1rem}
+#a-tunnel{justify-content:space-between}
+#a-tunnel h2{font-size:clamp(2.2rem,7vw,5.5rem);max-width:none}
+#a-tunnel p{max-width:46ch;color:#c4c4d8;margin-top:.8rem}
+#a-tunnel h2,#a-tunnel p,.tt{text-shadow:0 1px 18px rgba(0,0,0,.9)}
+.tn{font:900 clamp(4.5rem,13vw,10rem)/.9 var(--d);letter-spacing:-.04em;background:linear-gradient(90deg,var(--lilac),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tt{font:900 clamp(1.7rem,4vw,3.2rem)/1 var(--d);letter-spacing:-.03em;margin-top:.5rem}
+.segs{display:flex;gap:10px;margin-top:1.4rem}.segs i{width:clamp(32px,5vw,65px);height:3px;background:#3a3a55;transition:background .4s}.segs i.on{background:var(--pink)}
+.sw{animation:sw .5s both}@keyframes sw{from{opacity:0;transform:translateY(14px)}}
+@media(max-width:520px){#top nav .rs{display:none}}
 #a-craft{justify-content:flex-end;align-items:flex-end;text-align:right}
 #a-craft p{margin-left:auto}
 #a-craft .hint{font-size:.82rem;color:var(--lilac);letter-spacing:.04em;text-transform:uppercase;margin-top:.75rem}
@@ -192,6 +201,7 @@ textarea.cfield{height:5.5rem}
 <!-- ACT 2: helix showcase -->
 <section class="ov act" id="a-work"><h2>Stuff I shipped</h2><p>Six projects orbiting the stack. Tap a frame to open the case study.</p></section>
 
+<section class="ov act" id="a-tunnel"><h2>How I build</h2><div id="t-step"><div class="tn" id="t-n">01</div><div class="tt" id="t-t"></div><p id="t-d"></p><div class="segs"><i></i><i></i><i></i><i></i><i></i></div></div></section>
 <!-- ACT 3: morphing particle swarm -->
 <section class="ov act" id="a-craft"><h2>The stack hits different</h2><p>WinForms, ASP.NET Core, .NET MAUI, SQL Server, Azure, JWT and BCrypt security, plus fine-tuned LLMs. Oracle Certified Generative AI Professional, 2025.</p><p class="hint"><span class="h-mouse">Drag to spin · Click to fire a neural pulse</span><span class="h-touch">Swipe sideways to spin · Tap to fire a neural pulse</span></p></section>
 
@@ -221,7 +231,7 @@ textarea.cfield{height:5.5rem}
   </div>
 </section>
 
-<div class="hud" id="top"><a class="logo" href="#" data-jump="0">MRA.</a><nav><a href="#" data-jump=".34">Work</a><a href="#" data-jump=".8">Craft</a><a href="#" data-jump="1">Contact</a><a href="resume.pdf" download>Resume</a></nav></div>
+<div class="hud" id="top"><a class="logo" href="#" data-jump="0">MRA.</a><nav><a href="#" data-jump=".34">Work</a><a href="#" data-jump=".72">Process</a><a href="#" data-jump=".93">Craft</a><a href="#" data-jump="1">Contact</a><a class="rs" href="resume.pdf" download>Resume</a></nav></div>
 <div class="hud" id="prog"><i></i></div>
 <aside id="drawer" aria-hidden="true"><div class="media" id="dm"></div><h3 id="dt"></h3><dl id="dd"></dl><h4>Challenge</h4><p id="dc"></p><h4>Outcome</h4><p id="do"></p><p class="drawer-back" style="margin-top:2rem"><button class="btn" id="back">Back to the flow</button></p></aside>
 <div id="cur">VIEW</div>
@@ -371,7 +381,9 @@ const SHAPES=[
  (i,n,q)=>{const t=i/n,k=i%12,a=t*Math.PI*8,y=(t-.5)*4.4;if(k<10){const o=(k%2)*Math.PI;return[Math.cos(a+o)*1.15,y,Math.sin(a+o)*1.15]}
    const u=q*2-1;return[Math.cos(a)*1.15*u,y,Math.sin(a)*1.15*u]},                                                          // DNA helix
  (i,n,q)=>{const e=i%12,ax=e>>2,b=e&3,v=q*2-1,s1=b&1?1:-1,s2=b&2?1:-1,j=()=>(Math.random()-.5)*.06,p=[0,0,0];
-   p[ax]=v;p[(ax+1)%3]=s1;p[(ax+2)%3]=s2;return p.map(c=>c*1.45+j())}];                                                      // cube lattice
+   p[ax]=v;p[(ax+1)%3]=s1;p[(ax+2)%3]=s2;return p.map(c=>c*1.45+j())},
+ (i,n,q)=>{const t=i/n*Math.PI*2,u=q*Math.PI*2;return[(1.7+.55*Math.cos(u))*Math.cos(t),.55*Math.sin(u),(1.7+.55*Math.cos(u))*Math.sin(t)]},      // ring
+ (i,n,q)=>{const r=Math.sqrt(q)*2.2,a=(i%3)*2.094+r*2.2;return[Math.cos(a)*r,(Math.random()-.5)*.3,Math.sin(a)*r]}];                              // spiral galaxy                                                      // cube lattice
 let shapeI=0,pulseWave=0;
 const aFrom=new Float32Array(PC*3),aTo=new Float32Array(PC*3),aR=new Float32Array(PC);
 const fill=(arr,k)=>{for(let i=0;i<PC;i++)arr.set(SHAPES[k](i,PC,Math.random()),i*3)};
@@ -398,10 +410,32 @@ let gyroHov=false,dragging=false,dragDist=0,lastX=0,lastY=0,rotVX=.05,rotVY=.2;
 const localHit=new THREE.Vector3();
 function triggerNeuralPulse(power=1){
   pulseWave=Math.min(1.4,pulseWave+power*.8);rotVY+=1.1*power;
-  const u=swarm.material.uniforms;if(u.uMix.value<.85)return;   // let the current morph finish
+  const u=swarm.material.uniforms;if(u.uMix.value<.6)return;   // let the current morph finish
   shapeI=(shapeI+1)%SHAPES.length;aFrom.set(aTo);fill(aTo,shapeI);u.uMix.value=0;
   sgeo.attributes.aFrom.needsUpdate=sgeo.attributes.aTo.needsUpdate=true;
 }
+
+/* ---------- PROCESS TUNNEL: fly down a ring-lined wormhole while the five steps change ---------- */
+let morphT=0,stepI=-1;const PY=-63,portal=new THREE.Group(),rg=Math.random,rings=[];portal.position.set(300,PY,0);portal.visible=false;S.add(portal);
+const tc=new THREE.Color(0x2aa7c9).multiplyScalar(1.6);
+for(let k=0;k<46;k++){const R=3.2+rg()*1.3,arc=k%3?Math.PI*2:1.8+rg()*3;
+ const m=new THREE.Mesh(new THREE.TorusGeometry(R,.015+rg()*.035,6,90,arc),new THREE.MeshBasicMaterial({color:tc,transparent:true,opacity:.35+rg()*.55,fog:false}));
+ m.position.z=8-k*2.9;m.rotation.z=rg()*6.28;m.userData.s=(rg()-.5)*.5;rings.push(m);portal.add(m)}
+const stk=[],dsp=[];
+for(let i=0;i<260;i++){const a=rg()*6.283,r=1.5+rg()*5,z=8-rg()*135,l=.8+rg()*3,x=Math.cos(a)*r,y=Math.sin(a)*r;stk.push(x,y,z,x,y,z-l)}
+for(let i=0;i<420;i++){const a=rg()*6.283,r=.5+rg()*6;dsp.push(Math.cos(a)*r,Math.sin(a)*r,8-rg()*135)}
+const stg=new THREE.BufferGeometry();stg.setAttribute('position',new THREE.Float32BufferAttribute(stk,3));
+portal.add(new THREE.LineSegments(stg,new THREE.LineBasicMaterial({color:0x3aa7c9,transparent:true,opacity:.55,fog:false})));
+const dsg=new THREE.BufferGeometry();dsg.setAttribute('position',new THREE.Float32BufferAttribute(dsp,3));
+portal.add(new THREE.Points(dsg,new THREE.PointsMaterial({color:0xb9b3ff,size:.09,fog:false})));
+const STEPS=[
+ ['Understand it','Sit with the people who use it. Map the workflow, the data and the pain before a single line gets written.'],
+ ['Architect it','ASP.NET Core and SQL Server as the backbone, SignalR where things must be live, clean REST APIs so any client can plug in.'],
+ ['Build it','WinForms, ASP.NET Core and .NET MAUI, shipped in small slices you can try early.'],
+ ['Secure it','JWT and BCrypt, refresh rotation, audit logs and rights-based access built in, not bolted on.'],
+ ['Ship and grow it','Azure deployment with backups, alerting and a recovery path, plus AI features that earn their place.']];
+function setStep(i){const w=$('#t-step');$('#t-n').textContent='0'+(i+1);$('#t-t').textContent=STEPS[i][0];$('#t-d').textContent=STEPS[i][1];
+ document.querySelectorAll('.segs i').forEach((e,k)=>e.classList.toggle('on',k<=i));w.classList.remove('sw');void w.offsetWidth;w.classList.add('sw')}
 
 /* ---------- scroll choreography: progress 0..1 -> camera pose ---------- */
 const V=THREE.Vector3,A={p:new V(),t:new V()},B={p:new V(),t:new V()},goal={p:new V(),t:new V()};
@@ -412,18 +446,21 @@ const helCam=(s,o)=>{const k=s*(PROJECTS.length-1),a=k*STEP,y=HY-k*DROP;const hr
 const scuCam=(s,o)=>{
   const F=fit(),a=s*1.4,r=(6.4+s*2.2)*F;
   const shift=(innerWidth>900?2.25:0)*ease(cl((s-.52)/.36));
-  const lift=C.aspect<1?ease(cl((s-.6)/.3))*2.3*F:0; // phones: swarm rises above the contact form
+  const lift=C.aspect<1?ease(cl((s-.5)/.25))*2.3*F:0; // phones: swarm rises above the contact form
   const rx=Math.cos(a)*shift,rz=-Math.sin(a)*shift;
   o.p.set(Math.sin(a)*r+rx,SY+.45-lift,Math.cos(a)*r+rz);
   o.t.set(rx,SY-lift,rz);
 };
+const tunCam=(s,o)=>{const z=8-s*110;o.p.set(300,PY,z);o.t.set(300,PY,z-20)};
 const mix=(e,o)=>{o.p.lerpVectors(A.p,B.p,e);o.t.lerpVectors(A.t,B.t,e)};
 function pose(P,o){
  if(P<.25)galCam(ease(cl(P/.25/.75)),o);
  else if(P<.32){galCam(1,A);helCam(0,B);mix(ease((P-.25)/.07),o)}
  else if(P<.66)helCam((P-.32)/.34,o);
- else if(P<.72){helCam(1,A);scuCam(0,B);mix(ease((P-.66)/.06),o)}
- else scuCam((P-.72)/.28,o)}
+ else if(P<.69){helCam(1,A);tunCam(0,B);mix(ease((P-.66)/.03),o)}
+ else if(P<.83)tunCam((P-.69)/.14,o);
+ else if(P<.87){tunCam(1,A);scuCam(0,B);mix(ease((P-.83)/.04),o)}
+ else scuCam((P-.87)/.13,o)}
 
 /* ---------- input ---------- */
 let P=0,sP=0,mx=0,my=0,smx=0,smy=0,focus=-1,lw=innerWidth,lh=innerHeight,formFocus=false;
@@ -460,7 +497,7 @@ let hov=-1,downX=0,downY=0,downNode=-1;
 function pick(e){
   setPtr(e);ray.setFromCamera(ptr,C);
   if(sP>.3&&sP<.68){const h=ray.intersectObjects(nodes)[0];hov=h?h.object.userData.i:-1}
-  else if(sP>=.68){const h=ray.intersectObject(hitSphere)[0];gyroHov=!!h;if(h){localHit.copy(h.point);gyroSpin.worldToLocal(localHit)}}
+  else if(sP>=.88){const h=ray.intersectObject(hitSphere)[0];gyroHov=!!h;if(h){localHit.copy(h.point);gyroSpin.worldToLocal(localHit)}}
 }
 addEventListener('pointerdown',e=>{
   if(!entered||e.target.closest('a,button,#drawer,.contact-panel,input,textarea'))return;
@@ -477,7 +514,6 @@ addEventListener('pointerup',e=>{
   if(e.pointerType!=='mouse')setTimeout(()=>ptr.set(9,9),700);
 });
 addEventListener('pointercancel',()=>{dragging=false;downNode=-1;ptr.set(9,9)});
-
 
 /* ---------- Web3Forms contact form handler ---------- */
 $('#cform').addEventListener('submit',async e=>{
@@ -523,10 +559,11 @@ $('#cform').addEventListener('submit',async e=>{
 
 /* ---------- overlays ---------- */
 const band=(a,b,f=.025)=>cl(Math.min((P-a)/f,(b-P)/f));
-const hero=$('#hero'),bits=document.querySelectorAll('#inside>*'),aw=$('#a-work'),ak=$('#a-craft'),ao=$('#a-contact'),bar=$('#prog i'),navs=document.querySelectorAll('#top nav a[data-jump]');
+const hero=$('#hero'),bits=document.querySelectorAll('#inside>*'),aw=$('#a-work'),ak=$('#a-craft'),ao=$('#a-contact'),ap=$('#a-tunnel'),bar=$('#prog i'),navs=document.querySelectorAll('#top nav a[data-jump]');
 function overlays(){const q=P/.25;hero.style.opacity=Math.max(0,1-q*4);hero.style.transform=`scale(${1+Math.min(q,1)*.6})`;hero.style.pointerEvents=q<.2?'auto':'none';
  bits.forEach((b,i)=>b.classList.toggle('on',q>.55+i*.1&&q<.98));
- aw.style.opacity=band(.32,.66);ak.style.opacity=band(.74,.88);ao.style.opacity=band(.9,1.2);ao.classList.toggle('active',P>.9);
+ aw.style.opacity=band(.32,.66);ap.style.opacity=band(.7,.83);ak.style.opacity=band(.89,.96);ao.style.opacity=band(.97,1.2);ao.classList.toggle('active',P>.97);
+ const ti=Math.min(4,Math.max(0,Math.floor((P-.7)/.13*5)));if(ti!==stepI){stepI=ti;setStep(ti)}
  bar.style.height=P*100+'%';navs.forEach(a=>a.classList.toggle('cur',Math.abs(P-a.dataset.jump)<.1))}
 
 /* ---------- resize ---------- */
@@ -554,7 +591,7 @@ function loop(){raf=requestAnimationFrame(loop);const dt=Math.min(clock.getDelta
    ray.setFromCamera(ptr,C);
    const hit=ray.intersectObjects(nodes)[0];
    if(hit)h=hit.object.userData.i;
- }else if(focus<0&&sP>=.68){
+ }else if(focus<0&&sP>=.88){
    ray.setFromCamera(ptr,C);
    const hit=ray.intersectObject(hitSphere)[0];
    if(hit){gh=true;localHit.copy(hit.point);gyroSpin.worldToLocal(localHit)}
@@ -577,8 +614,10 @@ function loop(){raf=requestAnimationFrame(loop);const dt=Math.min(clock.getDelta
    gyroSpin.rotation.x+=rotVX*dt;gyroSpin.rotation.y+=rotVY*dt;
    const u=swarm.material.uniforms;u.uTime.value=t;u.uMix.value=Math.min(1,u.uMix.value+dt*.7);u.uPulse.value=pulseWave;
    u.uHover.value+=((gyroHov?1:0)-u.uHover.value)*damp(6,dt);if(gyroHov)u.uPtr.value.lerp(localHit,damp(14,dt));
+   if(sP>.88&&focus<0&&!dragging&&(morphT+=dt)>4.5){morphT=0;triggerNeuralPulse(.45)} // morphs on its own every few seconds
  }
 
+ rings.forEach(m=>m.rotation.z+=m.userData.s*dt);portal.visible=sP>.6&&sP<.86;gyroRoot.visible=sP>.84; // keep the swarm out of the hero
  overlays();composer.render(dt);
  fpsT+=dt;fpsN++;if(fpsT>2){const fps=fpsN/fpsT;fpsT=fpsN=0;if(fps<40&&dpr>1){dpr=1;R.setPixelRatio(1);swarm.material.uniforms.uSize.value=26;size(true)}else if(fps<28)bloom.enabled=false}}
 loop();
